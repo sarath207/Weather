@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .weather-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #2d3436;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #dfe6e9;
+            border-radius: 8px;
+            outline: none;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background-color: #09e385;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #026aa7;
+        }
+
+        .error {
+            color: #d63031;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .weather-info {
+            display: none;
+        }
+
+        .city {
+            font-size: 24px;
+            color: #2d3436;
+            font-weight: 600;
+        }
+
+        .temp-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .temp {
+            font-size: 48px;
+            font-weight: 700;
+            color: #2d3436;
+        }
+
+        .desc {
+            font-size: 18px;
+            text-transform: capitalize;
+            color: #636e72;
+            margin-bottom: 20px;
+        }
+
+        .details {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            color: #2d3436;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="weather-card">
+        <h2>Weather Report</h2>
+        
+        <div class="search-box">
+            <input type="text" id="city-input" placeholder="Enter city name...">
+            <button onclick="getWeatherReport()">Search</button>
+        </div>
+
+        <div id="error-msg" class="error"></div>
+
+        <div id="weather-data" class="weather-info">
+            <div id="city-name" class="city">City, Country</div>
+            
+            <div class="temp-container">
+                <img id="weather-icon" src="" alt="Weather Icon">
+                <div id="temperature" class="temp">0°C</div>
+            </div>
+
+            <div id="description" class="desc">Clear Sky</div>
+            
+            <div class="details">
+                <div id="humidity">Humidity: --%</div>
+                <div id="wind">Wind: -- m/s</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        const API_KEY = '466ddaa21a8de191e9f608bd11a56acb'; 
+        const BASE_URL = 'https://api.openweathermap.org/data/2.5/weather?q=${city.value}&appid=${apiKey}&units=metric';
+
+        async function getWeatherReport() {
+            const city = document.getElementById('city-input').value.trim();
+            const errorDiv = document.getElementById('error-msg');
+            const weatherDataDiv = document.getElementById('weather-data');
+
+        
+
+            if (!city) {
+                errorDiv.textContent = 'Please enter a city name!';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            
+            const url = `${BASE_URL}?q=${city}&appid=${API_KEY}&units=metric`;
+
+            try {
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error('City not found. Please verify spelling.');
+                }
+
+                const data = await response.json();
+                displayWeather(data);
+
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        function displayWeather(data) {
+            const weatherDataDiv = document.getElementById('weather-data');
+            
+            
+            document.getElementById('city-name').textContent = `${data.name}, ${data.sys.country}`;
+            document.getElementById('temperature').textContent = `${Math.round(data.main.temp)}°C`;
+            document.getElementById('description').textContent = data.weather[0].description;
+            document.getElementById('humidity').textContent = `Humidity: ${data.main.humidity}%`;
+            document.getElementById('wind').textContent = `Wind: ${data.wind.speed} m/s`;
+            
+            
+            const iconCode = data.weather[0].icon;
+            document.getElementById('weather-icon').src = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+
+            weatherDataDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
